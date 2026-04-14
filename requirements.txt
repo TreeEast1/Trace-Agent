@@ -1,0 +1,15 @@
+torch
+pandas
+scipy
+shap
+numpy
+pytest
+scikit-learn
+matplotlib
+seaborn
+openai
+zhipuai
+pillow
+reportlab
+markdown
+pypandoc

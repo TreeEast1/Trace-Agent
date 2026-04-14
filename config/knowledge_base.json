@@ -1,0 +1,161 @@
+{
+  "scenario": "SBLOCA",
+  "description": "Small Break Loss of Coolant Accident - Nuclear Reactor Safety Analysis",
+
+  "critical_variables": {
+    "primary": [
+      "httemp026000717",
+      "p054060000",
+      "p160010000"
+    ],
+    "secondary": [
+      "mflowj118010000",
+      "tempf100010000",
+      "voidg026050000",
+      "rktpow000000000"
+    ]
+  },
+
+  "variable_mapping": {
+    "httemp026000717": {
+      "name": "Core Exit Temperature",
+      "unit": "K",
+      "physical_meaning": "Temperature at core exit, critical indicator for fuel integrity",
+      "expected_behavior_sbloca": "Sharp increase during transient due to reduced cooling"
+    },
+    "p054060000": {
+      "name": "Pressurizer Pressure",
+      "unit": "Pa",
+      "physical_meaning": "Primary system pressure indicator",
+      "expected_behavior_sbloca": "Monotonic decrease due to coolant loss"
+    },
+    "p160010000": {
+      "name": "Primary Loop Pressure",
+      "unit": "Pa",
+      "physical_meaning": "Main coolant loop pressure",
+      "expected_behavior_sbloca": "Rapid pressure drop following break initiation"
+    },
+    "mflowj118010000": {
+      "name": "Primary Coolant Flow Rate",
+      "unit": "kg/s",
+      "physical_meaning": "Mass flow rate in primary loop",
+      "expected_behavior_sbloca": "Decrease due to inventory loss"
+    },
+    "tempf100010000": {
+      "name": "Primary Coolant Temperature",
+      "unit": "K",
+      "physical_meaning": "Bulk coolant temperature",
+      "expected_behavior_sbloca": "Increase due to reduced heat removal"
+    },
+    "voidg026050000": {
+      "name": "Core Void Fraction",
+      "unit": "dimensionless",
+      "physical_meaning": "Steam void fraction in core region",
+      "expected_behavior_sbloca": "Increase during transient, indicates two-phase flow"
+    },
+    "rktpow000000000": {
+      "name": "Reactor Power",
+      "unit": "W",
+      "physical_meaning": "Total reactor thermal power",
+      "expected_behavior_sbloca": "Rapid decrease due to scram"
+    }
+  },
+
+  "physical_rules": [
+    {
+      "id": "RULE_01",
+      "logic": "Pressure_Drop",
+      "description": "In SBLOCA, pressurizer pressure must show a decreasing trend",
+      "critical_sensor": "p054060000",
+      "validation_method": "trend_analysis",
+      "expected_pattern": "monotonic_decrease",
+      "tolerance": {
+        "rate": [-0.5, -0.01],
+        "unit": "MPa/s"
+      }
+    },
+    {
+      "id": "RULE_02",
+      "logic": "Transient_Time_Window",
+      "description": "SBLOCA key transient occurs in the latest 10% time window",
+      "time_window_ratio": 0.1,
+      "justification": "Break initiation and rapid depressurization happen in final phase of simulation"
+    },
+    {
+      "id": "RULE_03",
+      "logic": "Core_Temperature_Rise",
+      "description": "Core exit temperature must increase during SBLOCA transient",
+      "critical_sensor": "httemp026000717",
+      "expected_pattern": "sharp_increase",
+      "threshold": {
+        "min_delta": 50,
+        "unit": "K"
+      }
+    },
+    {
+      "id": "RULE_04",
+      "logic": "Void_Formation",
+      "description": "Core void fraction increases as coolant inventory decreases",
+      "critical_sensor": "voidg026050000",
+      "expected_pattern": "increase",
+      "correlation_with": "p054060000"
+    }
+  ],
+
+  "causal_chains": [
+    {
+      "chain_id": "SBLOCA_PRIMARY_SEQUENCE",
+      "description": "Primary event sequence for SBLOCA",
+      "sequence": [
+        "break_detection",
+        "pressure_drop",
+        "coolant_inventory_loss",
+        "void_formation",
+        "temperature_rise",
+        "safety_injection_trigger"
+      ],
+      "temporal_constraints": {
+        "max_delay_between_steps": 30,
+        "unit": "seconds"
+      }
+    }
+  ],
+
+  "arbitration_params": {
+    "spatial_weight": 0.7,
+    "temporal_weight": 0.3,
+    "total_threshold": 0.5,
+    "uncertainty_max": 0.3,
+    "description": "Spatial weight prioritized due to critical variable identification importance"
+  },
+
+  "thresholds": {
+    "jaccard_similarity": 0.5,
+    "uncertainty_max": 0.3,
+    "attention_overlap_min": 0.4,
+    "temporal_recency_weight": 0.6
+  },
+
+  "recommendations": {
+    "STRONG": {
+      "decision": "High confidence prediction with expert knowledge alignment",
+      "action": "Automated analysis and reporting enabled",
+      "safety_level": "Autonomous operation approved"
+    },
+    "WEAK": {
+      "decision": "Conflicting evidence detected or logic fracture identified",
+      "action": "Human verification point (HVP) required",
+      "safety_level": "Manual review mandatory before action"
+    }
+  },
+
+  "visualization_config": {
+    "style": "Nature",
+    "dpi": 300,
+    "format": "svg",
+    "colormap": "viridis",
+    "figure_size": [7, 5],
+    "font_family": "Arial",
+    "font_size": 10
+  }
+}
