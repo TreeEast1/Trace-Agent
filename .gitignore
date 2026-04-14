@@ -23,6 +23,7 @@ output/
 *.pdf
 *.svg
 *.png
+!docs/images/*.png
 
 venv/
 .venv/
